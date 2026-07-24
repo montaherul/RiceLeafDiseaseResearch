@@ -2,31 +2,19 @@
 
 Deep learning-based classification of rice leaf diseases using a custom CNN and MobileNetV2 (transfer learning). Achieves **71.35% accuracy** (macro F1: 0.645) with the custom CNN across 7 disease classes using the RiceGuard 19K dataset.
 
-## Dataset: RiceGuard 19K
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Python](https://img.shields.io/badge/python-3.9%2B-blue)
+![TensorFlow](https://img.shields.io/badge/tensorflow-2.15%2B-orange)
 
-**18,558 images** across 7 classes, split 70/15/15 (train/val/test):
+## Quick Links
 
-| Class | Train | Val | Test | Total |
-|-------|-------|-----|------|-------|
-| blast | 3,601 | 770 | 775 | 5,146 |
-| healthy | 3,229 | 691 | 694 | 4,614 |
-| insect | 1,654 | 354 | 357 | 2,365 |
-| leaf_folder | 1,332 | 285 | 288 | 1,905 |
-| scald | 294 | 63 | 64 | 421 |
-| stripes | 1,458 | 311 | 315 | 2,084 |
-| tungro | 1,415 | 302 | 306 | 2,023 |
-| **Total** | **12,983** | **2,776** | **2,799** | **18,558** |
-
-## Models
-
-### Custom CNN
-- 4 convolutional blocks (32→64→128→256 filters) + dense head
-- BatchNorm, Dropout, GlobalAveragePooling, data augmentation
-- **Test accuracy: 71.35%** | Best val accuracy: 72.8% | Macro F1: 0.645
-
-### MobileNetV2 (Transfer Learning)
-- Frozen ImageNet backbone + custom classification head
-- **Test accuracy: 33.48%** | Macro F1: 0.207 (limited by frozen backbone; fine-tuning needed)
+| Resource | Link |
+|----------|------|
+| Docs | [`docs/index.md`](docs/index.md) |
+| Paper | [`paper/main.tex`](paper/main.tex) (IEEE format) |
+| Kaggle Notebook | [`notebooks/notebookkaggle.ipynb`](notebooks/notebookkaggle.ipynb) |
+| Results | [`results/`](results/) |
+| Figures | [`figures/`](figures/) |
 
 ## Results Summary
 
@@ -38,40 +26,25 @@ Deep learning-based classification of rice leaf diseases using a custom CNN and 
 ## Project Structure
 
 ```
-├── src/               # Modular Python package
-│   ├── cnn_model.py          # Custom CNN architecture
-│   ├── mobilenetv2_model.py  # MobileNetV2 transfer learning
-│   ├── data_loader.py        # Dataset loading & augmentation
-│   ├── preprocessing.py      # Normalization & class weights
-│   ├── train.py              # Training loop with callbacks
-│   ├── evaluate.py           # Evaluation (CM, ROC, PR curves)
-│   └── utils.py              # Constants, plotting utilities
-├── scripts/
-│   └── train_cnn.py          # Standalone CNN training script
-├── notebooks/          # Jupyter notebooks (pipeline steps 1-5)
-├── results/            # CSV metrics, logs, predictions
-├── figures/            # 15+ publication-quality figures
-├── models/             # Saved model weights
-├── dataset/            # RiceGuard 19K (train/val/test)
-├── paper/              # Research paper draft & references
-└── requirements.txt
+├── src/               # Python package (modular API)
+├── scripts/           # CLI training & inference scripts
+├── notebooks/         # Jupyter notebooks (pipeline steps + Kaggle)
+├── results/           # CSV metrics, logs, predictions
+├── figures/           # 17 publication-quality figures
+├── models/            # Saved model weights (.keras)
+├── dataset/           # RiceGuard 19K (train/val/test)
+├── paper/             # IEEE LaTeX paper & draft
+└── docs/              # Documentation
 ```
 
-## Pipeline
-
-1. **Dataset Preprocessing** – Inspection, statistics, class weights
-2. **Baseline CNN** – Build & train with augmentation + class weights
-3. **CNN Evaluation** – Confusion matrix, ROC, PR curves
-4. **MobileNetV2** – Transfer learning training & evaluation
-5. **Model Comparison** – Side-by-side comparison, paper draft
-
-## Usage
+## Quick Start
 
 ```bash
 pip install -r requirements.txt
+python scripts/train_cnn.py
 ```
 
-**Python (modular):**
+**Python API:**
 ```python
 from src.data_loader import load_dataset
 from src.cnn_model import build_cnn, compile_cnn
@@ -84,12 +57,16 @@ model = compile_cnn(model)
 history, time = train_model_with_weights(model, train_ds, val_ds, model_name='cnn')
 ```
 
-**Script:**
-```bash
-python scripts/train_cnn.py
-```
+## Documentation
 
-**Notebooks:** Open `notebooks/01_Dataset_Preprocessing.ipynb` through `05_Model_Comparison.ipynb`. A standalone Kaggle notebook (`notebooks/notebookkaggle.ipynb`) runs the full pipeline end-to-end.
+Full documentation is available in [`docs/`](docs/index.md):
+
+- [Installation](docs/installation.md) — setup, dependencies, dataset structure
+- [Usage](docs/usage.md) — training, evaluation, inference, fine-tuning
+- [API Reference](docs/modules.md) — all `src/` module functions
+- [Models](docs/models.md) — CNN & MobileNetV2 architecture details
+- [Results](docs/results.md) — full metrics, per-class reports, figure list
+- [Notebooks](docs/notebooks.md) — pipeline guide & Kaggle notebook
 
 ## Requirements
 
@@ -98,6 +75,14 @@ tensorflow, keras, numpy, pandas, matplotlib, opencv-python, scikit-learn, jupyt
 ## Citation
 
 If you use this work, please cite the repository and the associated research paper.
+
+```bibtex
+@article{islam2026rice,
+  title={Rice Leaf Disease Classification: A Comparative Study of Custom CNN and MobileNetV2 Transfer Learning},
+  author={Islam, Montaherul},
+  year={2026}
+}
+```
 
 ## Author
 
