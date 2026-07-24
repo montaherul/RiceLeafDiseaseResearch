@@ -23,3 +23,14 @@ dataset/
 # OS
 .DS_Store
 Thumbs.db
+
+# Large files
+archive.zip
+paper/ScienceDirect_articles_24Jul2026_09-12-53.202.zip
+paper/1-s2.0-S221431732400026X-main.pdf
+paper/final_paper.pdf
+paper/paper.docx
+paper/ieee_template.docx
+paper/Rice_Leaf_Diseases_Detection_Using_Machine_Learnin.pdf
+ECON Final Previous Qsn.pdf
+*.zip
