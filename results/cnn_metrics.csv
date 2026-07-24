@@ -1,0 +1,2 @@
+model,accuracy,precision_macro,recall_macro,f1_macro
+CNN,0.6952,0.6814,0.5854,0.5715

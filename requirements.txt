@@ -1,0 +1,11 @@
+tensorflow>=2.15
+keras
+numpy
+pandas
+matplotlib
+opencv-python
+scikit-learn
+jupyter
+notebook
+seaborn
+pillow

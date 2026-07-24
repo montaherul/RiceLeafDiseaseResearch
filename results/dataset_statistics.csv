@@ -1,0 +1,8 @@
+Class,train,val,test,Total
+blast,3601,770,775,5146
+healthy,3229,691,694,4614
+insect,1654,354,357,2365
+leaf_folder,1332,285,288,1905
+scald,294,63,64,421
+stripes,1458,311,315,2084
+tungro,1415,302,306,2023
