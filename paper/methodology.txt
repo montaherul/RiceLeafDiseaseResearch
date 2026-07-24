@@ -1,0 +1,48 @@
+METHODOLOGY FLOWCHART — AI IMAGE GENERATION PROMPT
+
+Create a clean academic-style methodology flowchart with 4 horizontal stages connected by rightward arrows. Use a white background, blue (#2B579A) and orange (#E8772E) color scheme, with rounded rectangle boxes and a professional research paper style.
+
+STAGE 1: DATASET (left side, 3 stacked boxes)
+- Box 1: "RiceGuard 19K Dataset" subtitle: "18,558 RGB images, 7 classes"
+- Box 2: "Train (70% – 12,983)" | "Val (15% – 2,776)" | "Test (15% – 2,799)"
+- Box 3: "Class Imbalance" showing: blast 5,146 | healthy 4,614 | insect 2,365 | stripes 2,084 | tungro 2,023 | leaf_folder 1,905 | scald 421
+Arrow from Stage 1 → Stage 2
+
+STAGE 2: PREPROCESSING (3 parallel sub-boxes in a larger container)
+- Sub-box A: "Resize" → "224×224 pixels"
+- Sub-box B: "Normalize" → "[0,1] range"
+- Sub-box C: "Data Augmentation" → "rotation, shift, shear, zoom, horizontal flip"
+Below: "Class Weights Computation (inverse frequency)"
+Arrow from Stage 2 → Stage 3, splitting into 2 branches
+
+STAGE 3: MODEL TRAINING (2 parallel pipelines)
+
+Branch A (top): Custom CNN
+Box 1: "Input (224×224×3)"
+Box 2: "Conv2D 32 (3×3) + BN + MaxPool + Dropout 25%"
+Box 3: "Conv2D 64 (3×3) + BN + MaxPool + Dropout 25%"
+Box 4: "Conv2D 128 (3×3) + BN + MaxPool + Dropout 25%"
+Box 5: "Conv2D 256 (3×3) + BN + MaxPool + Dropout 25%"
+Box 6: "GlobalAveragePooling2D"
+Box 7: "Dense 512 + BN + Dropout 50%"
+Box 8: "Softmax (7 classes)"
+Training note: "Adam lr=0.001, 25 epochs, EarlyStopping, ReduceLROnPlateau"
+
+Branch B (bottom): MobileNetV2 Transfer Learning
+Box 1: "Input (224×224×3)"
+Box 2: "MobileNetV2 Backbone (frozen, ImageNet weights)"
+Box 3: "GlobalAveragePooling2D"
+Box 4: "Dense 256 + BN + Dropout 50%"
+Box 5: "Softmax (7 classes)"
+Training note: "Only head trainable, Adam lr=0.001, 25 epochs"
+
+Two branches converge after training with an arrow → Stage 4
+
+STAGE 4: EVALUATION (3 boxes)
+- Box 1: "Metrics" → "Accuracy, Precision, Recall, F1-Score (macro)"
+- Box 2: "Visualizations" → "Confusion Matrix, ROC Curves, PR Curves"
+- Box 3: "Comparison" → "Custom CNN: 71.35% acc | MobileNetV2: 33.48% acc"
+
+At the very bottom (below all stages), add a footer box: "Best Model: Custom CNN — 71.35% Test Accuracy"
+
+Use clear arrows (→) between all connected boxes. Keep the layout horizontal and organized.

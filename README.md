@@ -1,6 +1,6 @@
 # Rice Leaf Disease Research
 
-Deep learning-based classification of rice leaf diseases using a custom CNN and MobileNetV2 (transfer learning). Achieves **69.5% accuracy** with the custom CNN across 7 disease classes using the RiceGuard 19K dataset.
+Deep learning-based classification of rice leaf diseases using a custom CNN and MobileNetV2 (transfer learning). Achieves **71.35% accuracy** (macro F1: 0.645) with the custom CNN across 7 disease classes using the RiceGuard 19K dataset.
 
 ## Dataset: RiceGuard 19K
 
@@ -22,18 +22,18 @@ Deep learning-based classification of rice leaf diseases using a custom CNN and 
 ### Custom CNN
 - 4 convolutional blocks (32→64→128→256 filters) + dense head
 - BatchNorm, Dropout, GlobalAveragePooling, data augmentation
-- **Test accuracy: 69.5%** | Best val accuracy: 72.8%
+- **Test accuracy: 71.35%** | Best val accuracy: 72.8% | Macro F1: 0.645
 
 ### MobileNetV2 (Transfer Learning)
 - Frozen ImageNet backbone + custom classification head
-- **Test accuracy: 32.8%** (limited by frozen backbone; fine-tuning needed)
+- **Test accuracy: 33.48%** | Macro F1: 0.207 (limited by frozen backbone; fine-tuning needed)
 
 ## Results Summary
 
 | Model | Accuracy | Precision (macro) | Recall (macro) | F1 (macro) |
 |-------|----------|-------------------|----------------|------------|
-| Custom CNN | **69.5%** | 0.681 | 0.585 | 0.572 |
-| MobileNetV2 | **32.8%** | 0.226 | 0.198 | 0.156 |
+| Custom CNN | **71.35%** | 0.658 | 0.645 | 0.645 |
+| MobileNetV2 | **33.48%** | 0.221 | 0.249 | 0.207 |
 
 ## Project Structure
 
@@ -54,8 +54,7 @@ Deep learning-based classification of rice leaf diseases using a custom CNN and 
 ├── models/             # Saved model weights
 ├── dataset/            # RiceGuard 19K (train/val/test)
 ├── paper/              # Research paper draft & references
-├── requirements.txt
-└── generate_kaggle.py  # Generate monolithic Kaggle notebook
+└── requirements.txt
 ```
 
 ## Pipeline
@@ -90,7 +89,7 @@ history, time = train_model_with_weights(model, train_ds, val_ds, model_name='cn
 python scripts/train_cnn.py
 ```
 
-**Notebooks:** Open `notebooks/01_Dataset_Preprocessing.ipynb` through `05_Model_Comparison.ipynb`
+**Notebooks:** Open `notebooks/01_Dataset_Preprocessing.ipynb` through `05_Model_Comparison.ipynb`. A standalone Kaggle notebook (`notebooks/notebookkaggle.ipynb`) runs the full pipeline end-to-end.
 
 ## Requirements
 

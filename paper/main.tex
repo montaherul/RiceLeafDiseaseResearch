@@ -1,0 +1,205 @@
+\documentclass[journal]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+\ifCLASSINFOpdf
+\else
+\fi
+
+\begin{document}
+
+\title{Rice Leaf Disease Classification: A Comparative Study of Custom CNN and MobileNetV2 Transfer Learning}
+
+\author{Montaherul Islam~\IEEEmembership{Student Member,~IEEE}
+\thanks{M. Islam is an independent researcher in Dhaka, Bangladesh (e-mail: montaherul@ieee.org).}}
+
+\markboth{IEEE Access, July 2026}{Islam: Rice Leaf Disease Classification: Custom CNN vs MobileNetV2}
+
+\IEEEpubid{0000--0000/00\$00.00~\copyright~2026 IEEE}
+\IEEEpubidadjcol
+
+\maketitle
+
+\begin{abstract}
+Rice diseases pose a significant threat to global food security, causing substantial yield losses annually. Early and accurate detection is critical for effective management. This study presents a comparative analysis of deep learning approaches for classifying seven rice leaf diseases using the RiceGuard 19K dataset comprising 18,558 images. We evaluate two architectures: a custom convolutional neural network (CNN) with four convolutional blocks (32--256 filters) incorporating batch normalization, dropout, and global average pooling, and a MobileNetV2-based transfer learning model with a frozen ImageNet-pretrained backbone. The custom CNN achieves a test accuracy of 71.35\% (macro F1: 0.645), significantly outperforming the frozen MobileNetV2 model at 33.48\% accuracy (macro F1: 0.207). Per-class analysis reveals that the CNN excels on well-represented classes such as \textit{leaf\_folder} (F1: 0.846), while struggling with the severely underrepresented \textit{scald} class (F1: 0.227). These findings highlight the importance of dataset balance and task-specific architecture design in agricultural deep learning applications.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Rice leaf disease, CNN, MobileNetV2, transfer learning, deep learning, image classification.
+\end{IEEEkeywords}
+
+\section{Introduction}
+Rice (\textit{Oryza sativa}) is a staple food for more than half of the global population. However, rice production is constrained by various diseases that can reduce yields by up to 50\% in severe outbreaks. Traditional disease diagnosis relies on visual inspection by experts, which is time-consuming, subjective, and not scalable. Deep learning, particularly convolutional neural networks (CNNs), has emerged as a powerful tool for automated plant disease classification from leaf images.
+
+While transfer learning with pretrained models like MobileNetV2, ResNet, and EfficientNet is common in agricultural imaging, the effectiveness of smaller task-specific CNNs versus frozen large-scale backbones remains underexplored for rice disease datasets with high class imbalance. This study addresses this gap by comparing a custom lightweight CNN with a frozen MobileNetV2 model on the RiceGuard 19K dataset.
+
+Our contributions are: (1) a reproducible custom CNN architecture achieving 71.35\% accuracy on seven rice disease classes, (2) a detailed per-class analysis highlighting the impact of class imbalance, and (3) a comparison demonstrating that a well-designed small CNN can outperform a frozen large backbone on this task.
+
+\section{Related Work}
+Deep learning for plant disease detection has been extensively studied. Mohanty et al.~\cite{mohanty2016} used a deep CNN on the PlantVillage dataset, achieving 99.35\% accuracy. In rice-specific work, Lu et al.~\cite{lu2017} applied CNNs to classify rice diseases with 95.48\% accuracy. Liang et al.~\cite{liang2019} used a modified ResNet for rice disease recognition. Upadhyay and Kumar~\cite{upadhyay2021} compared VGG, Inception, and ResNet for rice leaf disease classification.
+
+MobileNetV2~\cite{sandler2018} is popular for mobile and edge deployment due to its computational efficiency. However, many agricultural studies use frozen pretrained weights, which may not transfer well to domain-specific leaf disease patterns. Our work directly compares this approach against a task-specific CNN trained from scratch.
+
+\section{Dataset: RiceGuard 19K}
+The RiceGuard 19K dataset contains 18,558 RGB images of rice leaves across seven classes. Images are split 70/15/15 into training (12,983), validation (2,776), and test (2,799) sets. The dataset exhibits significant class imbalance, as summarized in Table~\ref{tab:dataset}.
+
+\begin{table}[htbp]
+\centering
+\caption{RiceGuard 19K dataset distribution.}
+\label{tab:dataset}
+\begin{tabular}{lrrrr}
+\toprule
+Class & Train & Val & Test & Total \\
+\midrule
+blast    & 3,601 & 770 & 775 & 5,146 \\
+healthy  & 3,229 & 691 & 694 & 4,614 \\
+insect   & 1,654 & 354 & 357 & 2,365 \\
+leaf\_folder & 1,332 & 285 & 288 & 1,905 \\
+scald    & 294 & 63 & 64 & 421 \\
+stripes  & 1,458 & 311 & 315 & 2,084 \\
+tungro   & 1,415 & 302 & 306 & 2,023 \\
+\midrule
+Total    & 12,983 & 2,776 & 2,799 & 18,558 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The scald class has only 421 images---12 times fewer than blast---posing a challenge for balanced learning. Fig.~\ref{fig:samples} shows sample images from each class.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../figures/Figure_1_Dataset_Samples.png}
+\caption{Sample images from each of the seven rice leaf disease classes.}
+\label{fig:samples}
+\end{figure}
+
+Preprocessing: All images are resized to $224 \times 224$ pixels and normalized to $[0,1]$. Data augmentation---rotation, width/height shift, shear, zoom, and horizontal flip---is applied to training images. Class weights are computed using the inverse frequency method to address imbalance.
+
+\section{Methodology}
+
+\subsection{Custom CNN Architecture}
+The custom CNN (Fig.~\ref{fig:methodology}) consists of four convolutional blocks: Conv2D(32) $\rightarrow$ Conv2D(64) $\rightarrow$ Conv2D(128) $\rightarrow$ Conv2D(256). Each block is followed by batch normalization, $2 \times 2$ max pooling, and 25\% dropout. The feature extractor is followed by global average pooling, a dense layer of 512 units with ReLU activation, batch normalization, 50\% dropout, and a softmax output layer with seven units.
+
+The model is trained with the Adam optimizer ($\text{lr} = 0.001$), categorical crossentropy loss, and class weights for 25 epochs. Early stopping (patience of 7 epochs) and learning rate reduction on plateau are used as callbacks.
+
+\subsection{MobileNetV2 Transfer Learning}
+MobileNetV2~\cite{sandler2018} pretrained on ImageNet is used as a frozen feature extractor. The classification head consists of global average pooling, a dense layer of 256 units (ReLU), 50\% dropout, and a softmax output layer. Only the head is trained for 25 epochs with the same optimizer, loss, and callbacks. The backbone weights remain frozen throughout to evaluate the transferability of generic ImageNet features.
+
+\subsection{Evaluation Metrics}
+Models are evaluated using accuracy, precision (macro-average), recall (macro-average), and F1-score (macro-average). Per-class metrics are reported to analyze performance across imbalanced classes.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{../figures/Figure_Methodology_Flowchart.png}
+\caption{Methodology flowchart showing the dataset pipeline, preprocessing, model training, and evaluation stages.}
+\label{fig:methodology}
+\end{figure}
+
+\section{Results}
+
+\subsection{Custom CNN}
+The custom CNN achieves a test accuracy of 71.35\%, with macro-averaged precision of 0.658, recall of 0.645, and F1 of 0.645. Per-class performance is shown in Table~\ref{tab:cnn_report}.
+
+\begin{table}[htbp]
+\centering
+\caption{Custom CNN per-class classification report.}
+\label{tab:cnn_report}
+\begin{tabular}{lcccc}
+\toprule
+Class & Precision & Recall & F1-Score & Support \\
+\midrule
+blast       & 0.842 & 0.757 & 0.798 & 775 \\
+healthy     & 0.683 & 0.741 & 0.710 & 694 \\
+insect      & 0.485 & 0.485 & 0.485 & 357 \\
+leaf\_folder & 0.801 & 0.896 & 0.846 & 288 \\
+scald       & 0.333 & 0.172 & 0.227 & 64 \\
+stripes     & 0.845 & 0.708 & 0.770 & 315 \\
+tungro      & 0.619 & 0.755 & 0.680 & 306 \\
+\midrule
+Macro avg   & 0.658 & 0.645 & 0.645 & 2799 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The model performs best on classes with more than 1,900 training samples and struggles on scald (294 training samples). The confusion matrix (Fig.~\ref{fig:cnn_cm}) shows misclassifications primarily between visually similar symptom classes.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{../figures/Figure_6_CNN_Confusion_Matrix.png}
+\caption{Custom CNN confusion matrix on the test set.}
+\label{fig:cnn_cm}
+\end{figure}
+
+\subsection{MobileNetV2 (Frozen)}
+MobileNetV2 achieves only 33.48\% test accuracy, with macro F1 of 0.207 (Table~\ref{tab:mob_report}). Notably, it fails entirely on scald and tungro (F1 = 0.000) and performs poorly on insect (F1 = 0.011). Its best performance is on blast (F1 = 0.433) and healthy (F1 = 0.405). The frozen backbone extracts generic ImageNet features that do not transfer well to rice leaf disease patterns.
+
+\begin{table}[htbp]
+\centering
+\caption{MobileNetV2 per-class classification report.}
+\label{tab:mob_report}
+\begin{tabular}{lcccc}
+\toprule
+Class & Precision & Recall & F1-Score & Support \\
+\midrule
+blast       & 0.359 & 0.545 & 0.433 & 775 \\
+healthy     & 0.411 & 0.399 & 0.405 & 694 \\
+insect      & 0.286 & 0.006 & 0.011 & 357 \\
+leaf\_folder & 0.272 & 0.531 & 0.360 & 288 \\
+scald       & 0.000 & 0.000 & 0.000 & 64 \\
+stripes     & 0.220 & 0.263 & 0.240 & 315 \\
+tungro      & 0.000 & 0.000 & 0.000 & 306 \\
+\midrule
+Macro avg   & 0.221 & 0.249 & 0.207 & 2799 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Comparison}
+Fig.~\ref{fig:comparison} presents a side-by-side comparison. The custom CNN outperforms MobileNetV2 by a substantial margin across all metrics: +37.87\% in accuracy and +0.438 in macro F1. CNN shows balanced performance across five of seven classes, while MobileNetV2 collapses on three classes.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{../figures/Figure_Model_Comparison.png}
+\caption{Model comparison across accuracy, precision, recall, and F1-score.}
+\label{fig:comparison}
+\end{figure}
+
+\section{Discussion}
+The custom CNN's superior performance can be attributed to two factors. First, training from scratch allows the network to learn domain-specific leaf texture, color, and lesion features that differ substantially from natural image features learned by ImageNet-pretrained models. Second, the architectural choices---progressive filter increase (32 to 256), batch normalization for training stability, and aggressive dropout (0.5) for regularization---are well-suited to this dataset's size and complexity.
+
+The poor performance on scald (F1: 0.227) highlights the challenge of extreme class imbalance. With only 294 training samples, even data augmentation and class weighting are insufficient. This suggests the need for few-shot learning techniques, synthetic data generation via generative adversarial networks~\cite{shorten2019}, or targeted data collection for rare classes.
+
+MobileNetV2's frozen backbone approach, while computationally efficient, is poorly suited for this task. The feature distribution of rice leaf lesions diverges significantly from ImageNet's object-centric categories. Fine-tuning deeper layers or using domain-specific pretraining (e.g., plant disease datasets) would likely improve performance. Studies on class imbalance in CNNs~\cite{buda2018} confirm that balanced datasets are critical for robust generalization.
+
+Limitations of this study include: (1) only frozen MobileNetV2 was tested---fine-tuning may yield better results; (2) hyperparameter tuning was limited; and (3) the dataset represents controlled conditions---real-world field deployment would require robustness to lighting, background, and camera variations.
+
+\section{Conclusion}
+We compared a custom CNN with a frozen MobileNetV2 backbone for rice leaf disease classification on the RiceGuard 19K dataset. The custom CNN achieved 71.35\% accuracy (macro F1: 0.645), significantly outperforming MobileNetV2 at 33.48\% (macro F1: 0.207). Per-class analysis reveals that dataset balance is critical, with minority classes posing the greatest challenge. Future work should explore fine-tuned transfer learning, semi-supervised learning for rare classes, and deployment-optimized architectures (quantization, pruning) for mobile field diagnosis. The code, models, and figures are publicly available at \url{https://github.com/montaherul/RiceDiseaseResearch}.
+
+\appendices
+\section*{Acknowledgments}
+The author thanks the contributors of the RiceGuard 19K dataset.
+
+\begin{thebibliography}{00}
+\bibitem{mohanty2016} S. P. Mohanty, D. P. Hughes, and M. Salath\'{e}, ``Using deep learning for image-based plant disease detection,'' \textit{Frontiers in Plant Science}, vol. 7, p. 1419, 2016.
+\bibitem{lu2017} Y. Lu, S. Yi, N. Zeng, Y. Liu, and Y. Zhang, ``Identification of rice diseases using deep convolutional neural networks,'' \textit{Neurocomputing}, vol. 267, pp. 378--384, 2017.
+\bibitem{liang2019} W. J. Liang \textit{et al.}, ``Rice blast disease recognition using a deep convolutional neural network,'' \textit{Scientific Reports}, vol. 9, p. 2869, 2019.
+\bibitem{upadhyay2021} S. K. Upadhyay and A. Kumar, ``A comparative study of deep learning models for rice leaf disease classification,'' \textit{Materials Today: Proceedings}, 2021.
+\bibitem{sandler2018} M. Sandler, A. Howard, M. Zhu, A. Zhmoginov, and L.-C. Chen, ``MobileNetV2: Inverted residuals and linear bottlenecks,'' in \textit{Proc. IEEE/CVF Conf. Computer Vision and Pattern Recognition (CVPR)}, 2018.
+\bibitem{shorten2019} C. Shorten and T. M. Khoshgoftaar, ``A survey on image data augmentation for deep learning,'' \textit{Journal of Big Data}, vol. 6, no. 1, p. 60, 2019.
+\bibitem{buda2018} M. Buda, A. Maki, and M. A. Mazurowski, ``A systematic study of the class imbalance problem in convolutional neural networks,'' \textit{Neural Networks}, vol. 106, pp. 249--259, 2018.
+\end{thebibliography}
+
+\end{document}
