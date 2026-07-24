@@ -1,0 +1,5 @@
+Metric,CNN,MobileNetV2
+Accuracy,0.7135,0.3348
+Precision,0.6583,0.221
+Recall,0.6447,0.2491
+F1-Score,0.6451,0.2068

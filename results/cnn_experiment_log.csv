@@ -1,2 +1,2 @@
 model,epochs,best_val_acc,training_time_sec
-CNN,21,0.7276657223701477,5877.2
+CNN,25,0.7651296854019165,7729.4

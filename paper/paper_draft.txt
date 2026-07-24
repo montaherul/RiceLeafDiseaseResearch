@@ -1,6 +1,6 @@
 Rice Leaf Disease Classification: CNN vs MobileNetV2
 
 Results:
-- CNN: Acc=0.695, F1=0.572
-- MobileNetV2: Acc=0.328, F1=0.155
+- CNN: Acc=0.714, F1=0.645
+- MobileNetV2: Acc=0.335, F1=0.207
 - CNN achieved higher accuracy.

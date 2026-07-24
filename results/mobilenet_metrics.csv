@@ -1,2 +1,2 @@
 model,accuracy,precision_macro,recall_macro,f1_macro
-MobileNetV2,0.3276,0.2262,0.1979,0.1555
+MobileNetV2,0.3348,0.221,0.2491,0.2068
